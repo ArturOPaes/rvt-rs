@@ -1,6 +1,6 @@
 # Project Status
 
-Last reviewed: 2026-04-25
+Last reviewed: 2026-08-18
 
 This page is the public source of truth for what rvt-rs can do today. It is
 intentionally blunt so users can decide quickly whether the tool fits their
@@ -39,6 +39,7 @@ conversion.
 | Stream-level writer | Partial | Family/project corpus patch tests cover identity, grow, shrink, multi-stream, missing-stream, corrupt-gzip verification, and GUID/history preservation | Useful for controlled stream replacement, not semantic Revit editing. |
 | Python package | Partial | CI wheel builds and pytest | Useful for metadata/schema automation. |
 | User-facing inspect CLI | Partial | `rvt-inspect` reports file health, decoded coverage, IFC export readiness, warnings, next steps, and stable JSON | Useful for support triage without Revit internals. |
+| Independent count oracle for decoder claims | Partial | The buildingSMART Duplex Apartment architectural model is pinned in `tests/fixtures/project-counts/duplex.json` with counts from a 2011 Autodesk IFC export and a COBie workbook, verified by GlobalId identity (see [`duplex-provenance-2026-08-18.md`](duplex-provenance-2026-08-18.md)); the decoder currently recovers **zero** of them, so every row is a `known_gap` | There is now a real target to fail against; no decoding claim has been earned by it yet. |
 
 ## Roadmap Position
 

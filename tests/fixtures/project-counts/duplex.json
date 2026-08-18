@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "id": "bsi-duplex-apartment-architectural",
+  "project_file": "Duplex.rvt",
+  "reference_ifc_file": "Duplex_A_20110907.ifc",
+  "source": {
+    "repo": "MadsHolten/BOT-Duplex-house",
+    "source_path": "Model files/Revit/Duplex.rvt",
+    "license": "CC BY 4.0",
+    "attribution": "BSI (2020) \"Duplex Apartment Test Files,\" buildingSMART International - https://github.com/buildingsmart-community/Community-Sample-Test-Files",
+    "revit_release": 2018,
+    "revit_build": "20170927_1515(x64)",
+    "rvt_sha256": "b5ed9f13daffabe32c8b87e66eb36d43495f104553054c79e3161fc985337f62",
+    "rvt_bytes": 10391552,
+    "rvt_original_path": "U:\\Erhvervs-Ph.d\\Test-modeller\\Duplex\\Duplex_A.rvt",
+    "reference_ifc_repo": "buildingsmart-community/Community-Sample-Test-Files",
+    "reference_ifc_source_path": "IFC 2.3.0.1 (IFC 2x3)/Duplex Apartment/Duplex_A_20110907.ifc",
+    "reference_ifc_sha256": "b347a2c8aa8fff6db896a4417a9c50c22ac0ccd7c5cfc22b99b8d29336c606ed",
+    "reference_ifc_bytes": 2380763,
+    "reference_ifc_schema": "IFC2X3",
+    "reference_ifc_originating_application": "Autodesk Revit Architecture 2011",
+    "cobie_workbook": "IFC 2.3.0.1 (IFC 2x3)/Duplex Apartment/2012-03-23-Duplex-Design.xlsx",
+    "cobie_workbook_sha256": "ff7dde2cf3c71da2f7854ca8e21b5b73c513b2acc219d5eaf19aeaba8423bf9e",
+    "cobie_workbook_bytes": 197832,
+    "tracking_issue_tracker": "Multica, issue identifiers of the form PER-<number>",
+    "notes": "This is the architectural discipline model of the buildingSMART Duplex Apartment dataset. Every count below is taken from the 2011 Autodesk Revit Architecture IFC2X3 export or from the COBie Design workbook, never from rvt-rs output. Two provenance limits are deliberate and must not be dropped in review. First: the committed Revit file is a Revit 2018 re-save of Duplex_A.rvt made by a third party for the BOT-Duplex-house research project, not the 2011 file that produced the reference IFC; no independent recount of the 2018 file exists, so the counts describe the 2011 architectural model and are treated as the expected value for the 2018 re-save by inheritance, not by measurement. Second: the COBie workbook is a federated extract that also covers the MEP, electrical, and plumbing discipline models, which are not present in this Revit file; only the COBie rows whose ExternalSystem is Autodesk Revit Architecture 2011 describe this model. Full evidence in docs/duplex-provenance-2026-08-18.md."
+  },
+  "counts": {
+    "levels": {
+      "status": "known_gap",
+      "expected": 4,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc; independently corroborated by the four rows of the COBie Design workbook Floor sheet, whose four ExtIdentifier values all resolve to IfcBuildingStorey GlobalIds present in that IFC",
+      "source_ifc_type": "IFCBUILDINGSTOREY",
+      "tolerance": 0,
+      "decoder_metric": "diagnostics.exported.storey_count",
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "revit_levels_to_ifc_storeys"
+    },
+    "walls": {
+      "status": "known_gap",
+      "expected": 56,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc, IfcWallStandardCase population; the model also carries one plain IfcWall, tracked separately as walls_non_standard_case, so the full wall population of the reference export is 57. COBie does not schedule walls, so there is no second source for this row.",
+      "source_ifc_type": "IFCWALLSTANDARDCASE",
+      "tolerance": 0,
+      "decoder_metric": "diagnostics.exported.by_ifc_type.IFCWALL",
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "walls_non_standard_case": {
+      "status": "known_gap",
+      "expected": 1,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc, plain IfcWall population",
+      "source_ifc_type": "IFCWALL",
+      "tolerance": 0,
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "floors": {
+      "status": "known_gap",
+      "expected": 21,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc, IfcSlab population. COBie does not schedule slabs, so there is no second source for this row.",
+      "source_ifc_type": "IFCSLAB",
+      "tolerance": 0,
+      "decoder_metric": "diagnostics.exported.by_ifc_type.IFCSLAB",
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "roofs": {
+      "status": "known_gap",
+      "expected": 1,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc, IfcRoof population",
+      "source_ifc_type": "IFCROOF",
+      "tolerance": 0,
+      "decoder_metric": "diagnostics.exported.by_ifc_type.IFCROOF",
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "doors": {
+      "status": "known_gap",
+      "expected": 14,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc; independently corroborated by the COBie Design workbook Component sheet, which carries exactly 14 rows whose ExtObject is IfcDoor, all 14 ExtIdentifier values resolving to GlobalIds present in that IFC",
+      "source_ifc_type": "IFCDOOR",
+      "tolerance": 0,
+      "decoder_metric": "diagnostics.exported.by_ifc_type.IFCDOOR",
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "windows": {
+      "status": "known_gap",
+      "expected": 24,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc; independently corroborated by the COBie Design workbook Component sheet, which carries exactly 24 rows whose ExtObject is IfcWindow, all 24 ExtIdentifier values resolving to GlobalIds present in that IFC",
+      "source_ifc_type": "IFCWINDOW",
+      "tolerance": 0,
+      "decoder_metric": "diagnostics.exported.by_ifc_type.IFCWINDOW",
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "rooms_spaces": {
+      "status": "known_gap",
+      "expected": 21,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc; independently corroborated by the COBie Design workbook Space sheet, whose 21 rows carrying an ExtIdentifier all resolve to IfcSpace GlobalIds present in that IFC. The Space sheet has 22 data rows, but the twenty-second row is named Site, describes Outside of building, has no ExternalSystem and no ExtIdentifier, and corresponds to no IfcSpace instance; the model has 21 spaces, not 22.",
+      "source_ifc_type": "IFCSPACE",
+      "tolerance": 0,
+      "decoder_metric": "diagnostics.exported.by_ifc_type.IFCSPACE",
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "columns": {
+      "status": "known",
+      "expected": 0,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc contains no IfcColumn instance; this row is a false-positive guard",
+      "source_ifc_type": "IFCCOLUMN",
+      "tolerance": 0,
+      "decoder_metric": "diagnostics.exported.by_ifc_type.IFCCOLUMN",
+      "decoder_expected": 0,
+      "decoder_tolerance": 0
+    },
+    "beams": {
+      "status": "known_gap",
+      "expected": 8,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc, IfcBeam population; the model also carries four IfcMember instances, tracked separately as members",
+      "source_ifc_type": "IFCBEAM",
+      "tolerance": 0,
+      "decoder_metric": "diagnostics.exported.by_ifc_type.IFCBEAM",
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "members": {
+      "status": "known_gap",
+      "expected": 4,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc, IfcMember population",
+      "source_ifc_type": "IFCMEMBER",
+      "tolerance": 0,
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "mep": {
+      "status": "known",
+      "expected": 0,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc contains no IfcFlowTerminal instance. The 133 COBie components whose ExternalSystem is Autodesk Revit MEP 2011 belong to the separate MEP, electrical, and plumbing discipline models, which are not part of this Revit file; a string probe over the decompressed streams of Duplex.rvt found zero of the 22 MEP component family names. This row is a false-positive guard.",
+      "source_ifc_type": "IFCFLOWTERMINAL",
+      "tolerance": 0,
+      "decoder_metric": "diagnostics.exported.by_ifc_type.IFCFLOWTERMINAL",
+      "decoder_expected": 0,
+      "decoder_tolerance": 0
+    },
+    "furniture": {
+      "status": "known_gap",
+      "expected": 61,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc; independently corroborated by the COBie Design workbook Component sheet, which carries exactly 61 rows whose ExtObject is IfcFurnishingElement, all 61 ExtIdentifier values resolving to GlobalIds present in that IFC",
+      "source_ifc_type": "IFCFURNISHINGELEMENT",
+      "tolerance": 0,
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "stairs": {
+      "status": "known_gap",
+      "expected": 2,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc, IfcStair population",
+      "source_ifc_type": "IFCSTAIR",
+      "tolerance": 0,
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "railings": {
+      "status": "known_gap",
+      "expected": 4,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc, IfcRailing population",
+      "source_ifc_type": "IFCRAILING",
+      "tolerance": 0,
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "coverings": {
+      "status": "known_gap",
+      "expected": 13,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc, IfcCovering population",
+      "source_ifc_type": "IFCCOVERING",
+      "tolerance": 0,
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "materials": {
+      "status": "known_gap",
+      "expected": 18,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc, IfcMaterial population",
+      "source_ifc_type": "IFCMATERIAL",
+      "tolerance": 0,
+      "decoder_metric": "diagnostics.exported.material_count",
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "revit_materials_and_compound_assemblies"
+    },
+    "units": {
+      "status": "known_gap",
+      "expected": 1,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc, IfcUnitAssignment population; the reference export declares metre, square metre, cubic metre, degree, and second",
+      "source_ifc_type": "IFCUNITASSIGNMENT",
+      "tolerance": 0,
+      "decoder_metric": "diagnostics.exported.unit_assignment_count",
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "project_units_from_revit_bytes"
+    },
+    "property_sets": {
+      "status": "known_gap",
+      "expected": 1459,
+      "source": "2011 Autodesk Revit Architecture IFC2X3 export Duplex_A_20110907.ifc, IfcPropertySet population",
+      "source_ifc_type": "IFCPROPERTYSET",
+      "tolerance": 0,
+      "decoder_metric": "step.IFCPROPERTYSET",
+      "decoder_expected": 0,
+      "decoder_tolerance": 0,
+      "tracking_issue": 1154,
+      "unsupported_feature": "partition_decoders_for_doors_windows_floors_and_mvp_classes"
+    },
+    "cobie_zones": {
+      "status": "unknown",
+      "reason": "The COBie Design workbook Zone sheet has 20 data rows, but every one of them has ExternalObject IfcPropertySingleValue, ExternalSystem Autodesk Revit MEP 2011, and no ExtIdentifier, and the architectural reference IFC contains zero IfcZone instances. The 20 rows are occupancy groupings derived from an MEP property, not model elements in this file, so there is no element count to assert."
+    },
+    "cobie_types": {
+      "status": "unknown",
+      "reason": "The COBie Design workbook Type sheet has 43 data rows, of which 20 carry ExternalSystem Autodesk Revit Architecture 2011 and resolve into the architectural reference IFC while 23 belong to the MEP model. Those 20 rows are a curated managed-asset subset of the reference IFC's 6 IfcDoorStyle, 6 IfcWindowStyle, and 25 IfcFurnitureType definitions, so no COBie row count equals any IFC type population and no assertable count exists."
+    },
+    "cobie_systems": {
+      "status": "unknown",
+      "reason": "The COBie Design workbook System sheet has 36 data rows, all with ExternalObject IfcPropertySingleValue and no ExtIdentifier, and their ExternalSystem values span Autodesk Revit MEP 2011 through 2018, showing the workbook was edited after the 2011 extraction. These rows are MEP system groupings, not elements of this architectural file."
+    }
+  }
+}

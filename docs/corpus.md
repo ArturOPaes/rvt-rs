@@ -57,6 +57,11 @@ When a submitter can provide counts, prefer this shape in the issue:
 Known counts are not required for submission, but they are the fastest path to a
 regression fixture because they give CI a concrete oracle.
 
+The one fixture that currently has a count oracle produced entirely outside
+rvt-rs is the buildingSMART Duplex Apartment architectural model; its provenance
+check, including what the COBie workbook does and does not prove, is recorded in
+[`duplex-provenance-2026-08-18.md`](duplex-provenance-2026-08-18.md).
+
 Project count manifests live under
 [`tests/fixtures/project-counts/`](../tests/fixtures/project-counts/). Each
 manifest must mark every target category as `known`, `known_gap`,

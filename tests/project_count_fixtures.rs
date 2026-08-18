@@ -97,6 +97,7 @@ fn metric_actual(metric: &str, diagnostics: &rvt::ifc::ExportDiagnostics, step: 
     match metric {
         "diagnostics.exported.storey_count" => diagnostics.exported.storey_count,
         "diagnostics.exported.material_count" => diagnostics.exported.material_count,
+        "diagnostics.exported.unit_assignment_count" => diagnostics.exported.unit_assignment_count,
         "diagnostics.exported.building_elements_with_geometry" => {
             diagnostics.exported.building_elements_with_geometry
         }
