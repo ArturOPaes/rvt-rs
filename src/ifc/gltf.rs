@@ -86,6 +86,33 @@ pub struct Node {
     pub matrix: Option<[f32; 16]>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub children: Vec<usize>,
+    /// glTF-spec `extras` bag. Carries the element identity the
+    /// viewer's click-to-select needs — three.js's `GLTFLoader`
+    /// copies this verbatim onto the resulting `Object3D.userData`
+    /// (see `assignExtrasToUserData` in `GLTFLoader.js`), which is
+    /// what `viewer/src/main.ts`'s raycast picker reads.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extras: Option<NodeExtras>,
+}
+
+/// Per-node `extras` payload identifying the source `BuildingElement`
+/// (PER-1157). Without this, clicking an element in the viewer
+/// raycasts a mesh with no way to look up which model entity it
+/// came from.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NodeExtras {
+    /// Index into `IfcModel.entities` for the element this node
+    /// renders. Matches `SceneNode.entity_index` on the JS side.
+    #[serde(rename = "entityIndex")]
+    pub entity_index: usize,
+    /// The element's IFC type, e.g. `"IFCWALL"`.
+    #[serde(rename = "ifcType")]
+    pub ifc_type: String,
+    /// Decode-confidence score for this element, 0.0-1.0, when the
+    /// reader recorded one. `None` when no per-element confidence
+    /// is available yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub confidence: Option<f32>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -319,8 +346,9 @@ pub fn build_gltf(model: &IfcModel) -> (GltfDocument, Vec<u8>) {
     // Per-element: one Mesh with one Primitive referencing the
     // shared accessors + the element's material index.
     let mut scene_nodes: Vec<usize> = Vec::new();
-    for ent in &model.entities {
+    for (entity_index, ent) in model.entities.iter().enumerate() {
         if let IfcEntity::BuildingElement {
+            ifc_type,
             name,
             material_index,
             location_feet,
@@ -373,6 +401,11 @@ pub fn build_gltf(model: &IfcModel) -> (GltfDocument, Vec<u8>) {
                 mesh: Some(mesh_idx),
                 matrix: Some(matrix),
                 children: Vec::new(),
+                extras: Some(NodeExtras {
+                    entity_index,
+                    ifc_type: ifc_type.clone(),
+                    confidence: None,
+                }),
             };
             let node_idx = doc.nodes.len();
             doc.nodes.push(node);
@@ -458,8 +491,17 @@ mod tests {
     use super::*;
 
     fn mk_wall(name: &str, loc: Option<[f64; 3]>, extrusion: Option<Extrusion>) -> IfcEntity {
+        mk_typed_element("IFCWALL", name, loc, extrusion)
+    }
+
+    fn mk_typed_element(
+        ifc_type: &str,
+        name: &str,
+        loc: Option<[f64; 3]>,
+        extrusion: Option<Extrusion>,
+    ) -> IfcEntity {
         IfcEntity::BuildingElement {
-            ifc_type: "IFCWALL".into(),
+            ifc_type: ifc_type.into(),
             name: name.into(),
             type_guid: None,
             storey_index: None,
@@ -542,6 +584,73 @@ mod tests {
         assert_eq!(doc.meshes.len(), 2);
         assert_eq!(doc.nodes.len(), 2);
         assert_eq!(doc.scenes[0].nodes.len(), 2);
+    }
+
+    #[test]
+    fn each_node_carries_extras_with_entity_index_and_ifc_type() {
+        let model = IfcModel {
+            entities: vec![
+                mk_typed_element("IFCWALL", "Wall-1", None, None),
+                mk_typed_element("IFCSLAB", "Slab-1", None, None),
+            ],
+            ..Default::default()
+        };
+        let (doc, _) = build_gltf(&model);
+
+        let wall_extras = doc.nodes[0]
+            .extras
+            .as_ref()
+            .expect("node 0 must carry extras");
+        assert_eq!(wall_extras.entity_index, 0);
+        assert_eq!(wall_extras.ifc_type, "IFCWALL");
+        assert_eq!(wall_extras.confidence, None);
+
+        let slab_extras = doc.nodes[1]
+            .extras
+            .as_ref()
+            .expect("node 1 must carry extras");
+        assert_eq!(slab_extras.entity_index, 1);
+        assert_eq!(slab_extras.ifc_type, "IFCSLAB");
+    }
+
+    #[test]
+    fn extras_entity_index_matches_original_entities_position_when_non_element_entities_precede() {
+        // Project/TypeObject entities occupy earlier `model.entities`
+        // slots; the BuildingElement's extras.entityIndex must still
+        // point at its own position in that vec, not a re-numbering
+        // of just the BuildingElement subset.
+        let model = IfcModel {
+            entities: vec![
+                IfcEntity::Project {
+                    name: Some("Test".into()),
+                    description: None,
+                    long_name: None,
+                },
+                mk_wall("Wall-1", None, None),
+            ],
+            ..Default::default()
+        };
+        let (doc, _) = build_gltf(&model);
+        assert_eq!(doc.nodes.len(), 1);
+        let extras = doc.nodes[0].extras.as_ref().unwrap();
+        assert_eq!(extras.entity_index, 1);
+    }
+
+    #[test]
+    fn extras_serialize_as_gltf_extras_object_on_node_json() {
+        let model = IfcModel {
+            entities: vec![mk_wall("Wall-1", None, None)],
+            ..Default::default()
+        };
+        let (doc, _) = build_gltf(&model);
+        let json = serde_json::to_value(&doc.nodes[0]).unwrap();
+        let extras = &json["extras"];
+        assert_eq!(extras["entityIndex"], 0);
+        assert_eq!(extras["ifcType"], "IFCWALL");
+        assert!(
+            extras.get("confidence").is_none(),
+            "confidence should be omitted when unset"
+        );
     }
 
     #[test]

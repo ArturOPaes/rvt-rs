@@ -63,6 +63,51 @@ projectSampleTest(
   },
 );
 
+projectSampleTest(
+  'clicking an element in the 3D viewport shows its name and type (PER-1157)',
+  async ({ page }) => {
+    // Exercises the glTF `extras` → three.js `userData` round trip
+    // end to end: the raycast picker in main.ts only resolves an
+    // element when `hit.object.userData.entityIndex` is set, which
+    // the glTF exporter now populates from `Node.extras` (gltf.rs).
+    // Without it this click is silently a no-op and #info stays
+    // empty.
+    await page.goto('/');
+    await expect(page.locator('#status')).toHaveText(/ready/);
+
+    await page.locator('#file-input').setInputFiles(projectSamplePath!);
+    await expect(page.locator('#status')).toHaveText(/loaded/);
+    expect(await viewportScreenshotHasVisibleContent(page)).toBe(true);
+
+    const viewport = page.locator('#viewport');
+    const box = await viewport.boundingBox();
+    if (!box) throw new Error('#viewport has no bounding box');
+
+    // The model is auto-framed to fill the viewport on load
+    // (frameCamera in main.ts), so a scan across the canvas center
+    // is expected to land on a mesh.
+    let sawElementInfo = false;
+    for (const [dx, dy] of [
+      [0, 0],
+      [0.4, 0.4],
+      [0.6, 0.4],
+      [0.4, 0.6],
+      [0.6, 0.6],
+    ]) {
+      await page.mouse.click(box.x + box.width * dx, box.y + box.height * dy);
+      const infoText = await page.locator('#info').textContent();
+      if (infoText && infoText.includes('ifc_type')) {
+        sawElementInfo = true;
+        break;
+      }
+    }
+
+    expect(sawElementInfo).toBe(true);
+    await expect(page.locator('#info')).toContainText('ifc_type');
+    await expect(page.locator('#info')).toContainText('name');
+  },
+);
+
 function resolveProjectSamplePath(): string | null {
   const candidates = [
     process.env.RVT_VIEWER_SAMPLE,
