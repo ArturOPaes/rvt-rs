@@ -158,6 +158,13 @@ Open an issue (or a draft PR) before starting work on any of:
 - **Every probe under `examples/`** gets a module-level doc
   comment explaining *what FACT it proves* and *how to verify*
   the result against the 11-version corpus.
+- **Coverage.** `tools/quality.sh` runs `cargo-llvm-cov` (when
+  installed) and writes an HTML + lcov + text-summary report to
+  `target/llvm-cov/`; the CI `cargo llvm-cov` job does the same
+  against both corpora and publishes it as the `coverage-report`
+  artifact. See [`docs/coverage-baseline.md`](docs/coverage-baseline.md)
+  for the recorded baseline, what's excluded, and why there is no
+  percentage gate yet.
 
 ## Fuzzing
 

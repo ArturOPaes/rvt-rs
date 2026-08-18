@@ -127,6 +127,56 @@ jobs:
           RVT_SAMPLES_DIR: ${{ github.workspace }}/_corpus/examples/Autodesk
         run: cargo test --release --test ifc_roundtrip
 
+  # PER-1159: measure line/region/function coverage with cargo-llvm-cov
+  # and publish a per-file report. Runs against BOTH corpora (family +
+  # project) so corpus-gated tests actually execute instead of skipping
+  # — coverage measured without them would be a number invented by
+  # omission. The report's first lines say plainly whether the corpus
+  # was present; there is no pass/fail threshold yet (see
+  # docs/coverage-baseline.md — a % gate before a baseline exists only
+  # produces decorative tests).
+  coverage:
+    name: cargo llvm-cov
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - name: Fetch phi-ag/rvt sample corpus
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: phi-ag/rvt
+          path: _corpus
+          lfs: true
+      - name: Fetch project corpus
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: magnetar-io/revit-test-datasets
+          path: _project_corpus
+          lfs: true
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools
+      - uses: Swatinem/rust-cache@42dc69e1aa15d09112580998cf2ef0119e2e91ae # v2
+        with:
+          key: coverage
+      - uses: taiki-e/install-action@5b4d68e2e660441203ab128a23676f1e4faf1532 # v2
+        with:
+          tool: cargo-llvm-cov
+      - name: cargo llvm-cov (lib + bins, with corpus)
+        env:
+          RVT_SAMPLES_DIR: ${{ github.workspace }}/_corpus/examples/Autodesk
+          RVT_PROJECT_CORPUS_DIR: ${{ github.workspace }}/_project_corpus/Revit
+        run: tools/quality.sh --coverage-only
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            target/llvm-cov/html
+            target/llvm-cov/lcov.info
+            target/llvm-cov/summary.txt
+          if-no-files-found: error
+
   ifc-smoke:
     # IFC-42: run the synthetic-project integration test and assert
     # the emitted STEP file has the expected entity counts. Catches
