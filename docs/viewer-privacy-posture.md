@@ -106,9 +106,19 @@ Three checks make the posture verifiable post-facto:
    (`viewer/tests/no-network.spec.ts`) — load the built viewer,
    open the public sample RFA, allow only same-origin static
    boot assets, then assert zero HTTP/WebSocket requests after the
-   model is loaded.
+   model is loaded, via two independent layers: a CDP
+   `Network.requestWillBeSent` listener, and a `page.route`
+   abort on any cross-origin request. The same spec also asserts
+   no service worker is registered, that the CSP meta tag still
+   matches the pinned policy, and that the built `dist/` bundle
+   contains no un-allowlisted third-party origin string.
 
-The CI viewer deploy job runs checks #2 and #3. Browser-network
-failures print the request URL, method, phase, resource type, and
-Chrome DevTools Protocol initiator so regressions point directly
-at the offending code path.
+This test is the gate of truth for the "zero upload" promise, so it
+never silently skips: in CI, a missing sample RVT fails the run hard
+instead of downgrading to a skipped test. It runs in `ci.yml` on
+every pull request (no path filter — a change outside `viewer/**` or
+`src/**` still has to pass it) and again in `deploy-viewer.yml` as
+the publish gate. Check #2 runs in both workflows too. Browser-
+network failures print the request URL, method, phase, resource
+type, and Chrome DevTools Protocol initiator so regressions point
+directly at the offending code path.
